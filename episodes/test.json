@@ -1,0 +1,6 @@
+{"hook":["THREE","RIDDLES"],"hook_voice":"Three riddles. Can you get all three?","hook_sub":"Can you get all 3?",
+"riddles":[
+{"level":"EASY","q":"What has two hands but can never clap?","a":"A CLOCK","why":"","av":"A clock!","art":"clock"},
+{"level":"MEDIUM","q":"What gets wetter the more it dries?","a":"A TOWEL","why":"","av":"A towel!","art":"towel"},
+{"level":"TRICKY","q":"A farmer has 17 sheep. All but 9 run away. How many are left?","say":"A farmer has seventeen sheep. All but nine run away. How many are left?","a":"9 SHEEP","why":"“All but 9” means 9 stayed.","av":"Nine! All but nine means nine stayed.","art":"sheep"}],
+"outro":["HOW MANY","DID YOU","GET?"],"outro_voice":"How many did you get? Tell me in the comments.","outro_sub":"Tell me in the comments"}
