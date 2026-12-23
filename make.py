@@ -2,11 +2,14 @@ import json,sys,math,subprocess,os,numpy as np,soundfile as sf,cairocffi as C
 from kokoro_onnx import Kokoro
 W,H,F,SR=1080,1920,30,24000
 ep=json.load(open(sys.argv[1])); mode=sys.argv[2]
+HERE=os.path.dirname(os.path.abspath(__file__)); ST=ep.get('style',0)
 INK=(.09,.08,.14); WH=(1,.985,.95)
-BG=[(1,.80,.20),(.36,.80,.66),(1,.50,.40),(.55,.62,1),(1,.80,.20)]
-K=Kokoro('../tts/kokoro-v1.0.int8.onnx','../tts/voices-v1.0.bin')
+PAL=[[(1,.80,.20),(.36,.80,.66),(1,.50,.40),(.55,.62,1)],[(.45,.78,1),(1,.72,.30),(.62,.85,.42),(1,.58,.72)],
+ [(1,.60,.42),(.50,.72,1),(1,.82,.28),(.45,.82,.74)],[(.74,.66,1),(.55,.86,.52),(1,.66,.35),(.42,.80,.92)],[(.50,.86,.62),(1,.62,.66),(.52,.74,1),(1,.84,.34)]]
+BG=PAL[ST%len(PAL)]; BG=BG+[BG[0]]; VOICE=['am_michael','af_heart','bf_emma','am_puck'][ST%4]
+K=Kokoro(HERE+'/.cache/kokoro-v1.0.int8.onnx',HERE+'/.cache/voices-v1.0.bin')
 def say(t):
-    a,_=K.create(t,voice='am_michael',speed=1.05,lang='en-us')
+    a,_=K.create(t,voice=VOICE,speed=1.05,lang='en-gb' if VOICE[0]=='b' else 'en-us')
     n=np.where(abs(a)>.01)[0]; return a[max(0,n[0]-300):n[-1]+1500]
 CD=3.6; scenes=[];t=0
 def add(**k):
@@ -58,9 +61,17 @@ def rr(c,x,y,w,h,r):
     c.close_path()
 def fs(c,col,lw=12): c.set_source_rgb(*col); c.fill_preserve(); c.set_source_rgb(*INK); c.set_line_width(lw); c.stroke()
 def bg(c,col,t):
-    c.set_source_rgb(*col); c.paint(); c.save(); c.translate(W/2,1180); c.rotate(t*.06); c.set_source_rgba(1,1,1,.13)
-    for i in range(12):
-        c.move_to(0,0); c.arc(0,0,1700,i*math.pi/6,(i+.5)*math.pi/6); c.close_path()
+    c.set_source_rgb(*col); c.paint(); c.save(); c.set_source_rgba(1,1,1,.13); p=ST%3
+    if p==0:
+        c.translate(W/2,1180); c.rotate(t*.06)
+        for i in range(12): c.move_to(0,0); c.arc(0,0,1700,i*math.pi/6,(i+.5)*math.pi/6); c.close_path()
+    elif p==1:
+        o=(t*22)%180
+        for a in range(-1,8):
+            for b in range(-1,13): c.new_sub_path(); c.arc(a*180+(b%2)*90+o,b*180+o,46,0,7)
+    else:
+        o=(t*30)%240
+        for i in range(-10,12): x=i*240+o; c.move_to(x,0); c.line_to(x+120,0); c.line_to(x+120+900,H); c.line_to(x+900,H); c.close_path()
     c.fill(); c.restore()
 def wrap(c,s,size,mw):
     font(c,size); L=[];cur=[]
@@ -104,6 +115,19 @@ def sheep(c,t):
         c.fill(); c.rectangle(-50,-30,95,55); c.fill()
         c.save(); c.translate(78,-24); c.rotate(.25); c.scale(1,1.3); c.arc(0,0,30,0,7); c.restore(); c.set_source_rgb(*INK); c.fill()
         c.set_source_rgb(*WH); c.arc(84,-34,8,0,7); c.fill(); c.restore()
+_ic={}
+def icon(name):
+    # any picture from the Noto emoji set, e.g. "candle", "piano", "snowman"
+    if name not in _ic:
+        import cairosvg,io
+        d=json.load(open(HERE+'/.cache/node_modules/@iconify-json/noto/icons.json')); k=name
+        while k not in d['icons'] and k in d.get('aliases',{}): k=d['aliases'][k]['parent']
+        svg=f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128" width="430" height="430">{d["icons"][k]["body"]}</svg>'
+        _ic[name]=C.ImageSurface.create_from_png(io.BytesIO(cairosvg.svg2png(svg.encode())))
+    im=_ic[name]
+    def draw(c,t):
+        c.arc(0,0,290,0,7); fs(c,WH,14); c.save(); c.rotate(math.sin(t*4)*.07); c.set_source_surface(im,-215,-215); c.paint(); c.restore()
+    return draw
 ART=dict(clock=clock,towel=towel,sheep=sheep)
 def scene(c,n,t,T0):
     s=scenes[n]; bg(c,BG[n],T0)
@@ -143,10 +167,10 @@ def scene(c,n,t,T0):
                 b=(t-s['tc'])%1.2; text(c,str(max(1,3-int((t-s['tc'])/1.2))),0,0,270,INK,1,1+.25*(1-eo(b/.25)))
             c.restore()
         else:
-            u=t-s['tr']; c.save(); c.translate(W/2,cy-45); k=max(.001,back(u/.4)); c.scale(k*(.8 if r["art"]=="sheep" else .88)); ART[r['art']](c,u); c.restore()
+            u=t-s['tr']; c.save(); c.translate(W/2,cy-45); k=max(.001,back(u/.4)); c.scale(k*(.8 if r["art"]=="sheep" else .88)); (ART.get(r['art']) or icon(r['art']))(c,u); c.restore()
             k=back((u-.1)/.35); 
             if k>0:
-                font(c,120); w=c.text_extents(r['a'])[4]+110; c.save(); c.translate(W/2,1560 if not r['why'] else 1525); c.rotate(-.03); c.scale(k); rr(c,-w/2,-90,w,180,36); fs(c,WH); text(c,r['a'],0,0,120); c.restore()
+                font(c,120); az=min(120,120*830/c.text_extents(r['a'])[4]); font(c,az); w=c.text_extents(r['a'])[4]+110; c.save(); c.translate(W/2,1560 if not r['why'] else 1525); c.rotate(-.03); c.scale(k); rr(c,-w/2,-90,w,180,36); fs(c,WH); text(c,r['a'],0,0,az); c.restore()
             if r['why']: text(c,r['why'],W/2,1668,50,INK,eo((u-.8)/.3))
 S=C.ImageSurface(C.FORMAT_RGB24,W,H)
 def frame(T0):
@@ -154,7 +178,8 @@ def frame(T0):
     if n and t<.4:
         p=scenes[n-1]; scene(c,n-1,p['d']+t,T0); c.arc(W/2,1180,eo(t/.4)*1500+1,0,7); c.clip()
     scene(c,n,t,T0); return S
-print('duur',round(T,1),[(round(s['t0'],2),round(s['d'],2)) for s in scenes])
+assert T<58,'too long for a Short'
+print('seconds',round(T,1),[(round(s['t0'],2),round(s['d'],2)) for s in scenes])
 if mode=='stills':
     import cv2; o=[]
     for x in [1.8]+[scenes[i]['t0']+scenes[i][k]+d for i in(1,2,3) for k,d in(('tc',.5),('tr',1.5))]+[T-.5]:

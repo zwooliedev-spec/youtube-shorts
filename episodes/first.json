@@ -1,0 +1,50 @@
+{
+ "style": 1,
+ "title": "3 Riddles That Get Harder #shorts",
+ "description": "Three quick riddles, from easy to tricky. How many did you get?\n\n#riddles #quiz #shorts",
+ "tags": [
+  "riddles",
+  "quiz",
+  "brain teaser",
+  "shorts"
+ ],
+ "hook": [
+  "RIDDLE",
+  "TIME"
+ ],
+ "hook_voice": "Riddle time! Three questions. Ready?",
+ "hook_sub": "Can you get all 3?",
+ "riddles": [
+  {
+   "level": "EASY",
+   "q": "What has lots of keys but can't open a single door?",
+   "a": "A PIANO",
+   "why": "",
+   "av": "A piano!",
+   "art": "musical-keyboard"
+  },
+  {
+   "level": "MEDIUM",
+   "q": "I'm tall when I'm young and short when I'm old. What am I?",
+   "a": "A CANDLE",
+   "why": "",
+   "av": "A candle!",
+   "art": "candle"
+  },
+  {
+   "level": "TRICKY",
+   "q": "What can travel the world while staying in one corner?",
+   "a": "A STAMP",
+   "why": "It sits in the envelope's corner.",
+   "av": "A stamp! It sits in the corner of the envelope.",
+   "art": "envelope"
+  }
+ ],
+ "outro": [
+  "HOW MANY",
+  "DID YOU",
+  "GET?"
+ ],
+ "outro_voice": "How many did you get? Tell me in the comments.",
+ "outro_sub": "Tell me in the comments"
+}
